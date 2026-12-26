@@ -5,12 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const videoFaststartMap = require('../../scripts/video-faststart-map.json') as {
-  items: { path: string; blobUrl?: string; originalUrl?: string }[];
-};
+import videoFaststartMap from '../../scripts/video-faststart-map.json';
 
 const execFileAsync = promisify(execFile);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
