@@ -55,7 +55,7 @@ const t = getDictionary(locale);
 
     const hash = category === 'research' ? '#research' : '#work';
     if (location.hash !== hash) {
-      history.replaceState(null, '', hash);
+      history.replaceState(history.state, '', hash);
     }
   }
 

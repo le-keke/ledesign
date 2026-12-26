@@ -80,11 +80,13 @@ const canonical = new URL(getRelativeLocaleUrl(locale, route), Astro.site);
       import { installDetailMediaPlaceholder } from '../scripts/detail-media-placeholder';
       import { installDetailVideoControls } from '../scripts/detail-video-controls';
       import { installHomeCoverPrefetch } from '../scripts/home-cover-prefetch';
+      import { installPaneScroll } from '../scripts/pane-scroll';
       installSessionNavCache();
       installInfoPanel();
       installDetailMediaPlaceholder();
       installDetailVideoControls();
       installHomeCoverPrefetch();
+      installPaneScroll();
     </script>
   </body>
 </html>

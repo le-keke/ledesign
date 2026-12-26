@@ -102,22 +102,92 @@ const panelIds = ['1', '2', '3'] as const;
     if (!detail) return;
 
     let pinned = false;
+    const intro = root.querySelector<HTMLElement>('.about__intro');
+    const stack = root.querySelector<HTMLElement>('.about__stack');
+
+    let gapPx = 11;
+    const measureGap = () => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--text-gap);';
+      root.appendChild(probe);
+      gapPx = probe.getBoundingClientRect().height || 11;
+      probe.remove();
+    };
+
+    const smoothstep = (t: number) => {
+      const x = Math.max(0, Math.min(1, t));
+      return x * x * (3 - 2 * x);
+    };
+
+    const fadeRows = () => {
+      if (!intro || detail.hidden) return;
+      const panel = [...panels].find((item) => !item.hidden);
+      if (!panel) return;
+      const introBottom = intro.getBoundingClientRect().bottom;
+      const footer = document.querySelector<HTMLElement>('.chrome__foot');
+      const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight;
+      const gap = gapPx;
+      const fade = gap;
+      const bottomEdge = footerTop - gap;
+
+      panel.querySelectorAll<HTMLElement>('.about__row').forEach((row) => {
+        const text = row.querySelector<HTMLElement>('.about__text');
+        const year = row.querySelector<HTMLElement>('.about__year');
+        if (!text) return;
+        const rect = text.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(text).lineHeight) || rect.height;
+        // Wrapped rows fade by their last line, so the entry stays visible until that line nears the intro.
+        const topAnchor = rect.height > line * 1.4 ? rect.bottom - line : rect.top;
+        let opacity = 1;
+        if (topAnchor < introBottom + fade) {
+          opacity = smoothstep((topAnchor - introBottom) / fade);
+        }
+        if (rect.bottom > bottomEdge - fade) {
+          opacity = Math.min(opacity, smoothstep((bottomEdge - rect.bottom) / fade));
+        }
+        const value = String(Math.max(0, Math.min(1, opacity)));
+        text.style.opacity = value;
+        if (year) year.style.opacity = value;
+      });
+    };
+
+    const layoutDetail = () => {
+      if (!intro || !stack || detail.hidden) return;
+      const stackRect = stack.getBoundingClientRect();
+      const introRect = intro.getBoundingClientRect();
+      const footer = document.querySelector<HTMLElement>('.chrome__foot');
+      const footerTop = footer ? footer.getBoundingClientRect().top : stackRect.bottom;
+      measureGap();
+      const gap = gapPx;
+      detail.style.top = `${introRect.top - stackRect.top}px`;
+      detail.style.bottom = `${Math.max(gap, stackRect.bottom - footerTop + gap)}px`;
+      detail.style.paddingTop = `${introRect.height + gap}px`;
+      /* Last row can scroll up out of the footer fade band and stay readable. */
+      detail.style.paddingBottom = `${gap * 2}px`;
+      fadeRows();
+    };
 
     const show = (id: string, pin = false) => {
       detail.hidden = false;
       panels.forEach((panel) => {
         panel.hidden = panel.dataset.aboutPanel !== id;
       });
+      detail.scrollTop = 0;
+      layoutDetail();
       if (pin) pinned = true;
     };
 
     const hide = () => {
       pinned = false;
       detail.hidden = true;
+      detail.scrollTop = 0;
       panels.forEach((panel) => {
         panel.hidden = true;
       });
     };
+
+    detail.addEventListener('scroll', fadeRows, { signal, passive: true });
+    window.addEventListener('resize', layoutDetail, { signal });
 
     root.querySelectorAll<HTMLElement>('[data-about-trigger]').forEach((trigger) => {
       trigger.addEventListener(
@@ -184,16 +254,29 @@ const panelIds = ['1', '2', '3'] as const;
 <style>
   .about {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    /* Negative margin grows the hit zone; height compensates so the stack still fills the rail. */
+    height: calc(100% + 2.5rem);
     margin: -1.25rem; /* 20px */
     padding: 1.25rem;
   }
 
   .about__stack {
     position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .about__intro {
+    position: relative;
+    z-index: 2;
     margin: 0;
+    background: var(--color-bg);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-intro);
   }
@@ -225,11 +308,19 @@ const panelIds = ['1', '2', '3'] as const;
   .about__detail {
     position: absolute;
     inset-inline: 0;
-    inset-block-start: calc(100% + var(--text-gap)); /* under intro */
+    z-index: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
     color: var(--color-fg-muted);
     font-size: var(--text-body);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-intro);
+  }
+
+  .about__detail::-webkit-scrollbar {
+    display: none;
   }
 
   /*

@@ -135,7 +135,7 @@ const locale = Astro.params.lang as Locale;
   .screen {
     padding-block-start: calc(var(--page-edge-y) + var(--leading-flat) + var(--feed-gap-top));
     padding-block-end: var(--page-edge-y);
-    min-height: 100svh;
+    height: 100svh;
   }
 
   .feed {
@@ -290,7 +290,7 @@ const locale = Astro.params.lang as Locale;
 
   .chrome__aside {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     align-self: stretch;
     height: 100%;
     min-height: 0;
