@@ -58,10 +58,17 @@ export interface ProjectDetailMeta {
   disclaimer: Record<Locale, string>;
 }
 
+/** Opt-in chrome for autoplay detail videos (sound toggle, fullscreen). */
+export type DetailVideoControls = {
+  sound?: boolean;
+  fullscreen?: boolean;
+};
+
 export type DetailMedia = {
   kind: 'image' | 'video';
   src: string;
   alt?: string;
+  videoControls?: DetailVideoControls;
 };
 
 export type DetailParagraph =
@@ -93,9 +100,7 @@ export type DetailBlock =
       kind?: 'image' | 'video';
       src: string;
       alt?: string;
-      /** Intrinsic pixels. Keeps the reserved box in ratio with the file. */
-      width?: number;
-      height?: number;
+      videoControls?: DetailVideoControls;
     }
   | {
       type: 'detail_line_image';
@@ -104,6 +109,7 @@ export type DetailBlock =
       /** old full-window vs in-content — both render feed-width now */
       layout?: 'bleed' | 'content';
       spacing?: DetailSpacing[];
+      videoControls?: DetailVideoControls;
     }
   | {
       type: 'detail_line_image_double';

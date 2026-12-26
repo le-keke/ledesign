@@ -17,15 +17,19 @@ function tryPlay(video: HTMLVideoElement) {
 }
 
 function remountVideo(video: HTMLVideoElement) {
+  const controlled = video.hasAttribute('data-video-controlled');
+
   // Already remounted this navigation — only retry play.
   if (video.dataset.mediaHydrated === '1') {
-    video.muted = true;
+    if (!controlled) video.muted = true;
     tryPlay(video);
     return;
   }
 
   const src = video.getAttribute('src') || video.currentSrc;
   if (!src) return;
+
+  const preserveMuted = controlled ? video.muted : true;
 
   const next = document.createElement('video');
   for (const attr of video.attributes) {
@@ -34,8 +38,8 @@ function remountVideo(video: HTMLVideoElement) {
   next.setAttribute('src', src);
   next.dataset.mediaHydrated = '1';
   // Chrome requires these as JS properties after ClientRouter insertion.
-  next.muted = true;
-  next.defaultMuted = true;
+  next.muted = preserveMuted;
+  next.defaultMuted = preserveMuted;
   next.playsInline = true;
   next.autoplay = true;
   next.loop = video.hasAttribute('loop') || video.loop;

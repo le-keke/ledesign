@@ -7,6 +7,7 @@ const site = 'https://lekekedesign.com';
 export default defineConfig({
   site,
   output: 'static',
+  prefetch: true,
   trailingSlash: 'always',
   build: { format: 'directory' },
   i18n: {

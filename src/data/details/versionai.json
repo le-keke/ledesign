@@ -98,7 +98,8 @@
             "spacing": [],
             "kind": "video",
             "src": "https://fwzntx71hl6v6inl.public.blob.vercel-storage.com/fs/aigui/intro.mp4",
-            "layout": "content"
+            "layout": "content",
+            "videoControls": { "sound": true, "fullscreen": true }
           },
           {
             "type": "detail_line",
@@ -949,7 +950,8 @@
             "spacing": [],
             "kind": "video",
             "src": "https://fwzntx71hl6v6inl.public.blob.vercel-storage.com/fs/aigui/intro.mp4",
-            "layout": "content"
+            "layout": "content",
+            "videoControls": { "sound": true, "fullscreen": true }
           },
           {
             "type": "detail_line",
@@ -1800,7 +1802,8 @@
             "spacing": [],
             "kind": "video",
             "src": "https://fwzntx71hl6v6inl.public.blob.vercel-storage.com/fs/aigui/intro.mp4",
-            "layout": "content"
+            "layout": "content",
+            "videoControls": { "sound": true, "fullscreen": true }
           },
           {
             "type": "detail_line",

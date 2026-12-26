@@ -4,12 +4,22 @@
  * (detail_cover / detail_line / detail_line_image / …). Styles in detail.css.
  */
 import type { DetailSection, DetailParagraph } from '@data/project-details';
+import DetailMedia from '@components/DetailMedia.astro';
+import { bandSkeletonStyle } from '@lib/detail-band-luminance';
+import { collectDetailMedia } from '@lib/collect-detail-media';
+import { preloadDetailMediaSizes } from '@lib/media-dimensions';
 
 interface Props {
   sections: DetailSection[];
 }
 
 const { sections } = Astro.props;
+
+const mediaSizes = await preloadDetailMediaSizes(collectDetailMedia(sections));
+
+function sizeFor(src: string) {
+  return mediaSizes.get(src) ?? undefined;
+}
 
 function isLinks(p: DetailParagraph): p is Extract<DetailParagraph, { type: 'links' }> {
   return 'type' in p && p.type === 'links';
@@ -43,6 +53,8 @@ function spacingClass(spacing?: string[]) {
         section.bg,
         isBleed && 'detail_container--bleed-pad',
       ]}
+      style={bandSkeletonStyle(section.bg)}
+      data-detail-band={section.bg}
     >
       <div class="page">
         <div class="grid">
@@ -50,33 +62,27 @@ function spacingClass(spacing?: string[]) {
             <div class="detail_feed">
               {section.blocks.map((block) => {
                 if (block.type === 'detail_cover') {
+                  const dims = sizeFor(block.src);
+                  const kind = block.kind === 'video' ? 'video' : 'image';
                   return (
                     <figure class="detail_cover">
-                      {block.kind === 'video' ? (
-                        <video
-                          src={block.src}
-                          autoplay
-                          muted
-                          loop
-                          playsinline
-                          preload="auto"
-                          aria-label={block.alt}
-                        />
-                      ) : (
-                        <img
-                          src={block.src}
-                          alt={block.alt || ''}
-                          width={block.width ?? 1686}
-                          height={block.height ?? 948}
-                          fetchpriority="high"
-                          decoding="async"
-                        />
-                      )}
+                      <DetailMedia
+                        kind={kind}
+                        src={block.src}
+                        width={dims?.width}
+                        height={dims?.height}
+                        alt={block.alt}
+                        loading="eager"
+                        fetchpriority="high"
+                        preload="auto"
+                        videoControls={block.videoControls}
+                      />
                     </figure>
                   );
                 }
 
                 if (block.type === 'detail_line_image') {
+                  const dims = sizeFor(block.src);
                   return (
                     <figure
                       class:list={[
@@ -85,52 +91,42 @@ function spacingClass(spacing?: string[]) {
                         spacingClass(block.spacing),
                       ]}
                     >
-                      {block.kind === 'video' ? (
-                        <video
-                          src={block.src}
-                          autoplay
-                          muted
-                          loop
-                          playsinline
-                          preload="metadata"
-                        />
-                      ) : (
-                        <img src={block.src} alt="" loading="lazy" decoding="async" />
-                      )}
+                      <DetailMedia
+                        kind={block.kind}
+                        src={block.src}
+                        width={dims?.width}
+                        height={dims?.height}
+                        preload="metadata"
+                        videoControls={block.videoControls}
+                      />
                     </figure>
                   );
                 }
 
                 if (block.type === 'detail_line_image_double') {
+                  const leftDims = sizeFor(block.left.src);
+                  const rightDims = sizeFor(block.right.src);
                   return (
                     <div class:list={['detail_line_image_double', spacingClass(block.spacing)]}>
                       <figure class="line_double_img_left">
-                        {block.left.kind === 'video' ? (
-                          <video
-                            src={block.left.src}
-                            autoplay
-                            muted
-                            loop
-                            playsinline
-                            preload="metadata"
-                          />
-                        ) : (
-                          <img src={block.left.src} alt="" loading="lazy" decoding="async" />
-                        )}
+                        <DetailMedia
+                          kind={block.left.kind}
+                          src={block.left.src}
+                          width={leftDims?.width}
+                          height={leftDims?.height}
+                          preload="metadata"
+                          videoControls={block.left.videoControls}
+                        />
                       </figure>
                       <figure class="line_double_img_right">
-                        {block.right.kind === 'video' ? (
-                          <video
-                            src={block.right.src}
-                            autoplay
-                            muted
-                            loop
-                            playsinline
-                            preload="metadata"
-                          />
-                        ) : (
-                          <img src={block.right.src} alt="" loading="lazy" decoding="async" />
-                        )}
+                        <DetailMedia
+                          kind={block.right.kind}
+                          src={block.right.src}
+                          width={rightDims?.width}
+                          height={rightDims?.height}
+                          preload="metadata"
+                          videoControls={block.right.videoControls}
+                        />
                       </figure>
                     </div>
                   );
@@ -148,20 +144,19 @@ function spacingClass(spacing?: string[]) {
                           : block.aside.media
                             ? [block.aside.media]
                             : []
-                        ).map((media) =>
-                          media.kind === 'video' ? (
-                            <video
+                        ).map((media) => {
+                          const dims = sizeFor(media.src);
+                          return (
+                            <DetailMedia
+                              kind={media.kind}
                               src={media.src}
-                              autoplay
-                              muted
-                              loop
-                              playsinline
+                              width={dims?.width}
+                              height={dims?.height}
                               preload="metadata"
+                              videoControls={media.videoControls}
                             />
-                          ) : (
-                            <img src={media.src} alt="" loading="lazy" decoding="async" />
-                          ),
-                        )}
+                          );
+                        })}
                       </figure>
                     ) : (
                       <div class={asideRole || 'line_annotation'}>{block.aside.text || ''}</div>

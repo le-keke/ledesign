@@ -4,3 +4,8 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+html.is-route-loading,
+html.is-route-loading a.cover {
+  cursor: progress;
+}

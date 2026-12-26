@@ -155,15 +155,162 @@
   min-width: 0;
 }
 
-.detail_cover img,
-.detail_cover video,
-.detail_line_image img,
-.detail_line_image video {
+.detail_media {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.detail_media__asset {
   display: block;
   width: 100%;
   height: auto;
   max-width: none;
   background: transparent;
+  vertical-align: top;
+}
+
+.detail_cover .detail_media__asset,
+.detail_line_image .detail_media__asset,
+.line_double_img_left .detail_media__asset,
+.line_double_img_right .detail_media__asset,
+.line_research_img .detail_media__asset {
+  width: 100%;
+  height: auto;
+}
+
+.detail_media__skeleton {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--detail-skeleton-pulse, rgba(127, 127, 127, 0.03));
+  animation: detail-skeleton-breathe var(--duration-slow) var(--ease-in-out) infinite;
+  z-index: 0;
+}
+
+.detail_media__asset {
+  position: relative;
+  z-index: 1;
+}
+
+.detail_media.is-loaded .detail_media__skeleton {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+@keyframes detail-skeleton-breathe {
+  0%,
+  100% {
+    background-color: var(--detail-skeleton-pulse, rgba(127, 127, 127, 0.03));
+  }
+  50% {
+    background-color: var(--detail-skeleton-pulse-peak, rgba(127, 127, 127, 0.05));
+  }
+}
+
+/* Controlled detail videos (opt-in) */
+.detail_video--controlled:fullscreen,
+.detail_video--controlled:-webkit-full-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important;
+  background: #000;
+  overflow: hidden;
+}
+
+.detail_video--controlled:fullscreen .detail_media__skeleton,
+.detail_video--controlled:-webkit-full-screen .detail_media__skeleton {
+  display: none;
+}
+
+.detail_video--controlled:fullscreen .detail_media__asset,
+.detail_video--controlled:-webkit-full-screen .detail_media__asset {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.detail_video--controlled .detail_video__toolbar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 1;
+  /* Same exclusion as the right chrome: white source inverts on light video, stays light on dark. */
+  mix-blend-mode: exclusion;
+  color: var(--color-exclusion-fg);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.detail_video--controlled.is-toolbar-idle .detail_video__toolbar {
+  opacity: 0;
+}
+
+.detail_video__btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  color: var(--color-exclusion-fg);
+  background: none;
+}
+
+.detail_video__btn--fullscreen {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.detail_video__btn--sound {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.detail_video--controlled.is-toolbar-idle .detail_video__btn {
+  pointer-events: none;
+}
+
+.detail_video__btn:hover {
+  opacity: 0.72;
+}
+
+.detail_video__icon {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 0.8px;
+}
+
+/* Expand and shrink sit a step under the close mark; stroke stays 0.8px. */
+.detail_video__icon--enter,
+.detail_video__icon--exit {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.detail_video__icon :is(path, line, polyline) {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Speaker body reads shorter than the close mark; scale it so the drawn height matches. */
+.detail_video__icon--muted,
+.detail_video__icon--unmuted {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.detail_video__icon.is-hidden {
+  display: none;
 }
 
 /* ---------- Double media (old flex 5/5 + 50px → 1fr/1fr + gutter) ---------- */
